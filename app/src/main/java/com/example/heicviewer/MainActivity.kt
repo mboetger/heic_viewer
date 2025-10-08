@@ -93,6 +93,7 @@ fun FilePickerImageDisplayer(modifier: Modifier = Modifier) {
         } catch (e: Exception) {
             Log.e("FilePicker", "Failed to decode image", e)
             bitmap = null // Clear bitmap on error
+            errorMessage = "Failed to decode image."
         }
     }
 
