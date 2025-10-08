@@ -1,7 +1,10 @@
 package com.example.heicviewer
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -20,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.graphics.decodeBitmap
 import com.example.heicviewer.ui.theme.HeicViewerTheme
+import androidx.core.graphics.createBitmap
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,10 +52,26 @@ fun HeicImageDisplayer(modifier: Modifier = Modifier) {
         // Get the current context, which is needed to access resources
         val context = LocalContext.current
 
+
         val assetManager = context.assets
         val inputStream = assetManager.open("image.heic")
+
+        val options = BitmapFactory.Options()
+        options.inJustDecodeBounds = true // Only decode bounds, not the full image
+        BitmapFactory.decodeStream(inputStream, null, options)
+        val mimeType = options.outMimeType // Returns the MIME type (e.g., "image/jpeg", "image/png")
+        Log.d("HeicImageDisplayer" , "Mime type: $mimeType")
+
+        inputStream.reset()
+        /* does not work
         val source = ImageDecoder.createSource(inputStream.readAllBytes())
-        val bitmap = ImageDecoder.decodeBitmap(source)
+        val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            val mime = info.mimeType
+            Log.d("HeicImageDisplayer", "Decoder Mime type: $mime")
+        }*/
+        /* works kind of - rotation not correct though */
+        inputStream.reset()
+        val bitmap: Bitmap = BitmapFactory.decodeStream(inputStream)
 
         Image(
             bitmap = bitmap.asImageBitmap(), // Convert the Android Bitmap to a Compose ImageBitmap
